@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>起床時気分測定ツール</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --main-bg: #f0f7ff; --accent-orange: #ff9f43; --accent-blue: #54a0ff; --card-bg: #ffffff; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: var(--main-bg); color: #333; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 500px; background: var(--card-bg); padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h1 { font-size: 1.4rem; color: var(--accent-blue); text-align: center; margin-bottom: 5px; }
+        .info { font-size: 0.8rem; color: #888; text-align: center; margin-bottom: 20px; }
+        .question-block { margin-bottom: 25px; }
+        .label-text { font-weight: bold; display: block; margin-bottom: 10px; font-size: 1.1rem; }
+        .scale-container { display: flex; justify-content: space-between; align-items: center; }
+        .scale-label { font-size: 0.75rem; color: #999; width: 50px; text-align: center; }
+        
+        /* カスタムラジオボタン */
+        .radio-group { display: flex; gap: 10px; justify-content: center; flex-grow: 1; }
+        input[type="radio"] { display: none; }
+        .radio-label { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #eee; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-weight: bold; }
+        input[type="radio"]:checked + .radio-label { background-color: var(--accent-orange); color: white; border-color: var(--accent-orange); }
+
+        .btn { width: 100%; padding: 15px; font-size: 1.2rem; border: none; border-radius: 12px; cursor: pointer; transition: 0.3s; font-weight: bold; margin-top: 10px; }
+        .btn-save { background-color: var(--accent-blue); color: white; box-shadow: 0 4px 15px rgba(84, 160, 255, 0.3); }
+        .btn-save:active { transform: translateY(2px); }
+        .btn-delete { background: none; color: #ff6b6b; font-size: 0.9rem; text-decoration: underline; margin-top: 30px; }
+
+        canvas { margin-top: 30px; background: #fff; border-radius: 10px; }
+        .privacy-note { font-size: 0.75rem; background: #eef2f7; padding: 10px; border-radius: 8px; margin-top: 20px; text-align: center; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>起床時の気分測定</h1>
+    <p class="info">目が覚めた瞬間の直感を記録しましょう</p>
+
+    <div id="survey-form">
+        <div class="question-block">
+            <span class="label-text">1. 爽快感（スッキリしたか）</span>
+            <div class="scale-container">
+                <span class="scale-label">全くない</span>
+                <div class="radio-group">
+                    <input type="radio" name="q1" value="1" id="q1-1"><label class="radio-label" for="q1-1">1</label>
+                    <input type="radio" name="q1" value="2" id="q1-2"><label class="radio-label" for="q1-2">2</label>
+                    <input type="radio" name="q1" value="3" id="q1-3" checked><label class="radio-label" for="q1-3">3</label>
+                    <input type="radio" name="q1" value="4" id="q1-4"><label class="radio-label" for="q1-4">4</label>
+                    <input type="radio" name="q1" value="5" id="q1-5"><label class="radio-label" for="q1-5">5</label>
+                </div>
+                <span class="scale-label">非常にある</span>
+            </div>
+        </div>
+
+        <div class="question-block">
+            <span class="label-text">2. 満足感（眠りに満足したか）</span>
+            <div class="scale-container">
+                <span class="scale-label">不満</span>
+                <div class="radio-group">
+                    <input type="radio" name="q2" value="1" id="q2-1"><label class="radio-label" for="q2-1">1</label>
+                    <input type="radio" name="q2" value="2" id="q2-2"><label class="radio-label" for="q2-2">2</label>
+                    <input type="radio" name="q2" value="3" id="q2-3" checked><label class="radio-label" for="q2-3">3</label>
+                    <input type="radio" name="q2" value="4" id="q2-4"><label class="radio-label" for="q2-4">4</label>
+                    <input type="radio" name="q2" value="5" id="q2-5"><label class="radio-label" for="q2-5">5</label>
+                </div>
+                <span class="scale-label">満足</span>
+            </div>
+        </div>
+
+        <div class="question-block">
+            <span class="label-text">3. 活力（活動的に動けそうか）</span>
+            <div class="scale-container">
+                <span class="scale-label">動けない</span>
+                <div class="radio-group">
+                    <input type="radio" name="q3" value="1" id="q3-1"><label class="radio-label" for="q3-1">1</label>
+                    <input type="radio" name="q3" value="2" id="q3-2"><label class="radio-label" for="q3-2">2</label>
+                    <input type="radio" name="q3" value="3" id="q3-3" checked><label class="radio-label" for="q3-3">3</label>
+                    <input type="radio" name="q3" value="4" id="q3-4"><label class="radio-label" for="q3-4">4</label>
+                    <input type="radio" name="q3" value="5" id="q3-5"><label class="radio-label" for="q3-5">5</label>
+                </div>
+                <span class="scale-label">動ける</span>
+            </div>
+        </div>
+
+        <div class="question-block">
+            <span class="label-text">4. 明るさ（前向きな気持ちか）</span>
+            <div class="scale-container">
+                <span class="scale-label">暗い</span>
+                <div class="radio-group">
+                    <input type="radio" name="q4" value="1" id="q4-1"><label class="radio-label" for="q4-1">1</label>
+                    <input type="radio" name="q4" value="2" id="q4-2"><label class="radio-label" for="q4-2">2</label>
+                    <input type="radio" name="q4" value="3" id="q4-3" checked><label class="radio-label" for="q4-3">3</label>
+                    <input type="radio" name="q4" value="4" id="q4-4"><label class="radio-label" for="q4-4">4</label>
+                    <input type="radio" name="q4" value="5" id="q4-5"><label class="radio-label" for="q4-5">5</label>
+                </div>
+                <span class="scale-label">明るい</span>
+            </div>
+        </div>
+
+        <button class="btn btn-save" onclick="saveData()">端末に記録を保存する</button>
+    </div>
+
+    <div class="privacy-note">
+        ※データはあなたのブラウザ内(localStorage)にのみ保存され、ネットワーク経由で送信されることは一切ありません。
+    </div>
+
+    <canvas id="moodChart" width="400" height="200"></canvas>
+    
+    <button class="btn btn-delete" onclick="clearAllData()">すべての記録を消去する</button>
+</div>
+
+<script>
+    let myChart = null;
+
+    // 初期化：保存されているデータを表示
+    window.onload = function() {
+        updateChart();
+    };
+
+    function saveData() {
+        const q1 = parseInt(document.querySelector('input[name="q1"]:checked').value);
+        const q2 = parseInt(document.querySelector('input[name="q2"]:checked').value);
+        const q3 = parseInt(document.querySelector('input[name="q3"]:checked').value);
+        const q4 = parseInt(document.querySelector('input[name="q4"]:checked').value);
+        
+        const avgScore = (q1 + q2 + q3 + q4) / 4;
+        const now = new Date();
+        const dateStr = `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${now.getMinutes()}`;
+
+        const entry = { date: dateStr, score: avgScore, timestamp: now.getTime() };
+        
+        let history = JSON.parse(localStorage.getItem('moodHistory') || '[]');
+        history.push(entry);
+        
+        // 過去7件分に制限（仕様に合わせる）
+        if(history.length > 30) history.shift(); 
+        
+        localStorage.setItem('moodHistory', JSON.stringify(history));
+        alert("記録しました。このデータはあなたの端末内にのみ保存されています。");
+        updateChart();
+    }
+
+    function updateChart() {
+        const history = JSON.parse(localStorage.getItem('moodHistory') || '[]');
+        const labels = history.slice(-7).map(d => d.date);
+        const dataPoints = history.slice(-7).map(d => d.score);
+
+        const ctx = document.getElementById('moodChart').getContext('2d');
+        
+        if (myChart) myChart.destroy();
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '起床時の気分スコア',
+                    data: dataPoints,
+                    borderColor: '#54a0ff',
+                    backgroundColor: 'rgba(84, 160, 255, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                scales: {
+                    y: { min: 1, max: 5, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    }
+
+    function clearAllData() {
+        if(confirm("保存されているすべての記録を完全に消去しますか？（元に戻せません）")) {
+            localStorage.removeItem('moodHistory');
+            updateChart();
+            alert("データを消去しました。");
+        }
+    }
+</script>
+
+</body>
+</html>
