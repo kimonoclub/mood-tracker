@@ -3,39 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>起床時気分測定ツール</title>
+    <title>起床時気分測定ツール (Total Score版)</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        :root { --main-bg: #f0f7ff; --accent-orange: #ff9f43; --accent-blue: #54a0ff; --card-bg: #ffffff; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: var(--main-bg); color: #333; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .container { width: 100%; max-width: 500px; background: var(--card-bg); padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
-        h1 { font-size: 1.4rem; color: var(--accent-blue); text-align: center; margin-bottom: 5px; }
-        .info { font-size: 0.8rem; color: #888; text-align: center; margin-bottom: 20px; }
-        .question-block { margin-bottom: 25px; }
-        .label-text { font-weight: bold; display: block; margin-bottom: 10px; font-size: 1.1rem; }
+        :root { --main-bg: #f8f9fa; --accent-orange: #ff9f43; --accent-blue: #4a90e2; --card-bg: #ffffff; }
+        body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif; background-color: var(--main-bg); color: #333; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 500px; background: var(--card-bg); padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { font-size: 1.3rem; color: var(--accent-blue); text-align: center; margin-bottom: 5px; }
+        .info { font-size: 0.85rem; color: #666; text-align: center; margin-bottom: 25px; line-height: 1.5; }
+        .question-block { margin-bottom: 25px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px; }
+        .label-text { font-weight: bold; display: block; margin-bottom: 12px; font-size: 1rem; }
         .scale-container { display: flex; justify-content: space-between; align-items: center; }
-        .scale-label { font-size: 0.75rem; color: #999; width: 50px; text-align: center; }
+        .scale-label { font-size: 0.7rem; color: #999; width: 60px; text-align: center; line-height: 1.2; }
         
-        /* カスタムラジオボタン */
-        .radio-group { display: flex; gap: 10px; justify-content: center; flex-grow: 1; }
+        .radio-group { display: flex; gap: 8px; justify-content: center; flex-grow: 1; }
         input[type="radio"] { display: none; }
-        .radio-label { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #eee; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-weight: bold; }
-        input[type="radio"]:checked + .radio-label { background-color: var(--accent-orange); color: white; border-color: var(--accent-orange); }
+        .radio-label { width: 42px; height: 42px; border-radius: 8px; border: 1px solid #ddd; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.2s; font-weight: bold; background: #fafafa; }
+        input[type="radio"]:checked + .radio-label { background-color: var(--accent-orange); color: white; border-color: var(--accent-orange); box-shadow: 0 2px 5px rgba(255,159,67,0.4); }
 
-        .btn { width: 100%; padding: 15px; font-size: 1.2rem; border: none; border-radius: 12px; cursor: pointer; transition: 0.3s; font-weight: bold; margin-top: 10px; }
-        .btn-save { background-color: var(--accent-blue); color: white; box-shadow: 0 4px 15px rgba(84, 160, 255, 0.3); }
-        .btn-save:active { transform: translateY(2px); }
-        .btn-delete { background: none; color: #ff6b6b; font-size: 0.9rem; text-decoration: underline; margin-top: 30px; }
+        .btn { width: 100%; padding: 16px; font-size: 1.1rem; border: none; border-radius: 10px; cursor: pointer; transition: 0.3s; font-weight: bold; margin-top: 10px; }
+        .btn-save { background-color: var(--accent-blue); color: white; }
+        .btn-save:hover { background-color: #357abd; }
+        .btn-delete { background: none; color: #e74c3c; font-size: 0.85rem; text-decoration: underline; margin-top: 40px; }
 
-        canvas { margin-top: 30px; background: #fff; border-radius: 10px; }
-        .privacy-note { font-size: 0.75rem; background: #eef2f7; padding: 10px; border-radius: 8px; margin-top: 20px; text-align: center; color: #666; }
+        .chart-container { margin-top: 30px; position: relative; height: 250px; width: 100%; }
+        .privacy-note { font-size: 0.75rem; background: #fff9f0; padding: 12px; border-radius: 8px; margin-top: 25px; text-align: center; color: #d35400; border: 1px solid #ffeaa7; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>起床時の気分測定</h1>
-    <p class="info">目が覚めた瞬間の直感を記録しましょう</p>
+    <h1>起床時気分測定</h1>
+    <p class="info">睡眠後の主観的な状態を記録します。<br>全項目の合計点（4〜20点）を算出します。</p>
 
     <div id="survey-form">
         <div class="question-block">
@@ -98,22 +97,23 @@
             </div>
         </div>
 
-        <button class="btn btn-save" onclick="saveData()">端末に記録を保存する</button>
+        <button class="btn btn-save" onclick="saveData()">端末に記録を保存</button>
     </div>
 
     <div class="privacy-note">
-        ※データはあなたのブラウザ内(localStorage)にのみ保存され、ネットワーク経由で送信されることは一切ありません。
+        ※外部送信は行われません。データはあなたのブラウザ内にのみ保存されます。
     </div>
 
-    <canvas id="moodChart" width="400" height="200"></canvas>
+    <div class="chart-container">
+        <canvas id="moodChart"></canvas>
+    </div>
     
-    <button class="btn btn-delete" onclick="clearAllData()">すべての記録を消去する</button>
+    <button class="btn btn-delete" onclick="clearAllData()">データを完全に消去する</button>
 </div>
 
 <script>
     let myChart = null;
 
-    // 初期化：保存されているデータを表示
     window.onload = function() {
         updateChart();
     };
@@ -124,27 +124,30 @@
         const q3 = parseInt(document.querySelector('input[name="q3"]:checked').value);
         const q4 = parseInt(document.querySelector('input[name="q4"]:checked').value);
         
-        const avgScore = (q1 + q2 + q3 + q4) / 4;
+        // 合計得点の算出（4点〜20点）
+        const totalScore = q1 + q2 + q3 + q4;
         const now = new Date();
-        const dateStr = `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${now.getMinutes()}`;
+        const dateStr = `${now.getMonth()+1}/${now.getDate()}`;
 
-        const entry = { date: dateStr, score: avgScore, timestamp: now.getTime() };
+        const entry = { date: dateStr, score: totalScore, timestamp: now.getTime() };
         
-        let history = JSON.parse(localStorage.getItem('moodHistory') || '[]');
+        let history = JSON.parse(localStorage.getItem('moodHistory_v2') || '[]');
         history.push(entry);
         
-        // 過去7件分に制限（仕様に合わせる）
+        // 最大30件程度保存
         if(history.length > 30) history.shift(); 
         
-        localStorage.setItem('moodHistory', JSON.stringify(history));
-        alert("記録しました。このデータはあなたの端末内にのみ保存されています。");
+        localStorage.setItem('moodHistory_v2', JSON.stringify(history));
+        alert("合計得点 " + totalScore + " 点で記録しました。");
         updateChart();
     }
 
     function updateChart() {
-        const history = JSON.parse(localStorage.getItem('moodHistory') || '[]');
-        const labels = history.slice(-7).map(d => d.date);
-        const dataPoints = history.slice(-7).map(d => d.score);
+        const history = JSON.parse(localStorage.getItem('moodHistory_v2') || '[]');
+        // 最新7件を表示
+        const recentData = history.slice(-7);
+        const labels = recentData.map(d => d.date);
+        const dataPoints = recentData.map(d => d.score);
 
         const ctx = document.getElementById('moodChart').getContext('2d');
         
@@ -155,28 +158,39 @@
             data: {
                 labels: labels,
                 datasets: [{
-                    label: '起床時の気分スコア',
+                    label: '気分合計得点 (4-20点)',
                     data: dataPoints,
-                    borderColor: '#54a0ff',
-                    backgroundColor: 'rgba(84, 160, 255, 0.1)',
+                    borderColor: '#4a90e2',
+                    backgroundColor: 'rgba(74, 144, 226, 0.1)',
                     borderWidth: 3,
+                    pointRadius: 5,
                     fill: true,
-                    tension: 0.3
+                    tension: 0.2
                 }]
             },
             options: {
+                responsive: true,
+                maintainAspectRatio: false,
                 scales: {
-                    y: { min: 1, max: 5, ticks: { stepSize: 1 } }
+                    y: { 
+                        min: 4, 
+                        max: 20, 
+                        ticks: { stepSize: 2 },
+                        title: { display: true, text: 'Total Score' }
+                    }
+                },
+                plugins: {
+                    legend: { display: true, position: 'top' }
                 }
             }
         });
     }
 
     function clearAllData() {
-        if(confirm("保存されているすべての記録を完全に消去しますか？（元に戻せません）")) {
-            localStorage.removeItem('moodHistory');
+        if(confirm("すべての記録を完全に消去しますか？")) {
+            localStorage.removeItem('moodHistory_v2');
             updateChart();
-            alert("データを消去しました。");
+            alert("消去完了しました。");
         }
     }
 </script>
